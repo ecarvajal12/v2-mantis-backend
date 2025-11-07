@@ -1,0 +1,41 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("APP_DATABASE_URL")
+}
+
+model LogEntry {
+  id            String   @id @default(uuid()) @db.Uuid
+  timestamp     DateTime @db.Timestamptz(3)
+  hostname      String   @db.VarChar(128)
+  facility      String   @db.VarChar(10)
+  level         String   @db.VarChar(10)
+  process       String   @db.VarChar(50)
+  pid           Int?
+  message       String
+  sourceFile    String   @map("source_file") @db.VarChar(100)
+  ingestionTime DateTime @default(now()) @map("ingestion_time") @db.Timestamptz(3)
+
+  // -----------------------------------------------------------
+  // Índices para el Rendimiento
+  // -----------------------------------------------------------
+  @@index([timestamp]) // Esencial para consultas de rangos de tiempo
+  @@index([hostname]) // Para filtrar logs por servidor
+  @@index([level]) // Para filtrar por gravedad
+  @@index([facility, level]) // Índice compuesto para consultas comunes (p. ej., 'Errores de Autenticación')
+  @@index([sourceFile]) // Filtrado por archivo de origen
+  
+  // -----------------------------------------------------------
+  // Nombre de la tabla
+  // -----------------------------------------------------------
+  @@map("log_entries")
+}
